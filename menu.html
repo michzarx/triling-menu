@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Isan Garden Menu</title>
+    <style>
+        :root {
+            --bg-color: #F2F2F7;
+            --card-bg: #FFFFFF;
+            --text-primary: #000000;
+            --text-secondary: #8E8E93;
+            --accent-color: #007AFF; /* iOS Blue */
+            --accent-bg: rgba(0, 122, 255, 0.1);
+            --separator: #E5E5EA;
+            --danger: #FF3B30;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding-bottom: 40px;
+        }
+
+        /* Header & Nav */
+        header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--separator);
+            padding: 16px 20px 10px 20px;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Language & top controls */
+        .lang-switch {
+            background: #E3E3E8;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            gap: 8px;
+        }
+
+        .lang-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .lang-select {
+            flex: 1;
+            border-radius: 8px;
+            border: none;
+            padding: 6px 10px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #FFFFFF;
+            color: var(--text-primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+
+        /* Category Pills */
+        .categories-wrapper {
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 5px;
+            margin: 0 -20px; /* Counteract header padding */
+            padding-left: 20px;
+            scrollbar-width: none; /* Hide scrollbar Firefox */
+        }
+        .categories-wrapper::-webkit-scrollbar { display: none; }
+
+        .cat-pill {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-right: 8px;
+            background: #E3E3E8;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cat-pill.active {
+            background: var(--text-primary);
+            color: #fff;
+        }
+
+        /* Menu Grid */
+        .menu-container {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 20px 0 10px 0;
+            color: var(--text-primary);
+        }
+
+        .dish-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 0;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.1s active;
+        }
+
+        .dish-card:active {
+            transform: scale(0.98);
+        }
+
+        .dish-info {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .dish-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+
+        .dish-name {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .dish-price {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-color);
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+
+        .dish-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        /* Badge for spiciness */
+        .badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-spicy { background: #FFE5E5; color: var(--danger); }
+        .badge-rec { background: var(--accent-bg); color: var(--accent-color); }
+
+        /* Drop translations inside cards */
+        .translation-toggle {
+            margin-top: 6px;
+            background: transparent;
+            border: none;
+            color: var(--accent-color);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .translation-toggle::after {
+            content: '▾';
+            font-size: 10px;
+        }
+
+        .translations {
+            margin-top: 6px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--separator);
+            display: none;
+            gap: 6px;
+            flex-direction: column;
+        }
+
+        .translations.open {
+            display: flex;
+        }
+
+        .translation-line {
+            font-size: 12px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .translation-lang {
+            font-weight: 600;
+            margin-right: 4px;
+            color: var(--text-secondary);
+        }
+
+        .translation-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Modal (Apple Bottom Sheet Style) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: flex-end; /* Align to bottom for mobile */
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px 20px 0 0; /* Rounded top only for mobile sheet */
+            padding: 30px 24px 40px 24px;
+            position: relative;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @media (min-width: 600px) {
+            .modal-overlay { align-items: center; }
+            .modal-card { border-radius: 20px; transform: translateY(20px) scale(0.95); }
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #E3E3E8;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 18px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            padding-right: 30px;
+        }
+
+        .modal-price {
+            font-size: 20px;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .modal-description {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #3C3C43;
+            margin-bottom: 30px;
+        }
+
+        .modal-meta {
+            background: var(--bg-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .meta-row:last-child { margin-bottom: 0; }
+        .meta-label { color: var(--text-secondary); }
+        .meta-val { font-weight: 600; }
+
+        .cta-btn {
+            width: 100%;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">Isan Garden</div>
+        
+        <!-- Language & simple controls -->
+        <div class="lang-switch">
+            <span class="lang-label">Language</span>
+            <select class="lang-select" id="lang-select" onchange="setLang(this.value)">
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="th">ไทย</option>
+            </select>
+        </div>
+
+        <!-- Category Navigation -->
+        <div class="categories-wrapper" id="category-nav">
+            <!-- Populated by JS -->
+        </div>
+    </header>
+
+    <main class="menu-container" id="menu-feed">
+        <!-- Menu Items Populated by JS -->
+    </main>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detail-modal" onclick="closeModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div id="modal-content">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Source (full menu, grouped by printed sections) ---
+        const menuData = [
+            // Larb section (ลาบ)
+            {
+                id: 1,
+                category: "larb",
+                price: "60฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Minced Pork Salad (Larb Moo)",
+                    fr: "Salade de porc émincé épicée (Larb Moo)",
+                    th: "ลาบหมู"
+                },
+                desc: {
+                    en: "Classic Isan minced pork salad with roasted rice and fresh herbs.",
+                    fr: "Salade Isan de porc haché avec riz grillé et herbes fraîches.",
+                    th: "ลาบหมูรสจัด ใส่ข้าวคั่ว พริก มะนาว และสมุนไพร"
+                }
+            },
+            {
+                id: 2,
+                category: "larb",
+                price: "80฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Minced Beef Salad (Larb Neua)",
+                    fr: "Salade de boeuf émincé épicée (Larb Neua)",
+                    th: "ลาบเนื้อสุก"
+                },
+                desc: {
+                    en: "Minced beef larb with lime, chili and toasted rice.",
+                    fr: "Larb de boeuf haché au citron vert, piment et riz grillé.",
+                    th: "ลาบเนื้อสุกกลมกล่อม หอมข้าวคั่วและมะนาว"
+                }
+            },
+            {
+                id: 3,
+                category: "larb",
+                price: "80฿",
+                spicy: true,
+                title: {
+                    en: "Isan Ground Pork Salad (Koy Meuang)",
+                    fr: "Salade Isan de porc haché (Koy Meuang)",
+                    th: "ก้อยเนื้อดิบ"
+                },
+                desc: {
+                    en: "Traditional Isan style spicy salad, richer flavor.",
+                    fr: "Salade Isan traditionnelle, goût plus intense et relevé.",
+                    th: "ก้อยเนื้อดิบสไตล์อีสาน รสเข้มข้นสำหรับคนชอบจัดจ้าน"
+                }
+            },
+            {
+                id: 4,
+                category: "larb",
+                price: "80฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Fish Salad (Larb Pla)",
+                    fr: "Salade de poisson épicée (Larb Pla)",
+                    th: "ลาบปลาลวก"
+                },
+                desc: {
+                    en: "Light larb made with boiled fish fillet and herbs.",
+                    fr: "Larb léger à base de poisson bouilli et d'herbes.",
+                    th: "ลาบปลาลวก เนื้อปลาแน่น คลุกสมุนไพรหอมๆ"
+                }
+            },
+            {
+                id: 5,
+                category: "larb",
+                price: "100฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Duck Salad (Larb Ped)",
+                    fr: "Salade de canard épicée (Larb Ped)",
+                    th: "ลาบเป็ด"
+                },
+                desc: {
+                    en: "Rich and aromatic duck larb with herbs.",
+                    fr: "Larb de canard riche en herbes et épices.",
+                    th: "ลาบเป็ดเนื้อแน่น หอมสมุนไพรและเครื่องลาบ"
+                }
+            },
+            {
+                id: 6,
+                category: "larb",
+                price: "60฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Chicken Salad (Larb Gai)",
+                    fr: "Salade de poulet épicée (Larb Gai)",
+                    th: "ลาบไก่"
+                },
+                desc: {
+                    en: "Minced chicken larb with lime and roasted rice.",
+                    fr: "Larb de poulet haché au citron vert et riz grillé.",
+                    th: "ลาบไก่นุ่มๆ คลุกเครื่องลาบรสจัดจ้าน"
+                }
+            },
+            {
+                id: 7,
+                category: "larb",
+                price: "100฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Shrimp or Squid Salad (Larb Goong / Pla Muek)",
+                    fr: "Salade épicée crevettes ou calamar (Larb Goong / Pla Muek)",
+                    th: "ลาบกุ้ง/ลาบหมึก"
+                },
+                desc: {
+                    en: "Seafood larb with shrimp or squid, bright and spicy.",
+                    fr: "Larb de fruits de mer aux crevettes ou calamars, vif et épicé.",
+                    th: "ลาบกุ้งหรือหมึก รสจัดหอมมะนาวและสมุนไพร"
+                }
+            },
+            {
+                id: 8,
+                category: "larb",
+                price: "90฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Pork Blood Soup (Nam Tok Soup)",
+                    fr: "Soupe épicée au sang de porc", 
+                    th: "น้ำตกหมูน้ำข้น"
+                },
+                desc: {
+                    en: "Deep flavored spicy soup with pork and herbs.",
+                    fr: "Soupe épicée au porc et aux herbes, goût profond.",
+                    th: "น้ำตกหมูน้ำข้น หอมสมุนไพร รสนัว"
+                }
+            },
+            {
+                id: 9,
+                category: "larb",
+                price: "70/80฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Pork Intestine Salad",
+                    fr: "Salade épicée d'intestins de porc",
+                    th: "ลาบหมูยอ/ลาบมาม่าหมูสับ"
+                },
+                desc: {
+                    en: "Isan style offal salad for true fans.",
+                    fr: "Salade d'abats à la mode Isan pour amateurs.",
+                    th: "ลาบเครื่องในหมูหรือหมูยอ สไตล์อีสานแท้"
+                }
+            },
+
+            // Soup / Tom section (ต้ม)
+            {
+                id: 20,
+                category: "soup",
+                price: "80฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Pork Cartilage Soup (Tom Saap)",
+                    fr: "Soupe épicée aux cartilages de porc (Tom Saap)",
+                    th: "ต้มแซ่บกระดูกอ่อน"
+                },
+                desc: {
+                    en: "Hot and sour Isan soup with pork cartilage and herbs.",
+                    fr: "Soupe aigre-piquante Isan aux cartilages de porc et herbes.",
+                    th: "ต้มแซ่บกระดูกอ่อน ใส่สมุนไพรไทยหอมๆ"
+                }
+            },
+            {
+                id: 21,
+                category: "soup",
+                price: "80฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Bone Soup",
+                    fr: "Soupe épicée aux os",
+                    th: "ต้มเล้งกระดูกอ่อน"
+                },
+                desc: {
+                    en: "Rich broth with pork bones and chili.",
+                    fr: "Bouillon riche aux os de porc et piment.",
+                    th: "น้ำซุปกระดูกหมู เคี่ยวจนหวาน ใส่พริกปรุงรสแซ่บ"
+                }
+            },
+            {
+                id: 22,
+                category: "soup",
+                price: "80฿",
+                spicy: false,
+                title: {
+                    en: "Clear Vegetable Soup",
+                    fr: "Soupe claire aux légumes",
+                    th: "ต้มจืดเต้าหู้หมูสับ"
+                },
+                desc: {
+                    en: "Light clear soup with tofu, minced pork and vegetables.",
+                    fr: "Soupe claire légère au tofu, porc haché et légumes.",
+                    th: "ต้มจืดเต้าหู้หมูสับ ใส่ผักนุ่มๆ ซดคล่องคอ"
+                }
+            },
+            {
+                id: 23,
+                category: "soup",
+                price: "90฿",
+                spicy: false,
+                title: {
+                    en: "Isan Pork Herb Curry (Gaeng Om Moo)",
+                    fr: "Curry d'herbes Isan au porc (Gaeng Om Moo)",
+                    th: "แกงอ่อมหมู"
+                },
+                desc: {
+                    en: "Herbal curry with pork, dill and vegetables, no coconut milk.",
+                    fr: "Curry d'herbes au porc, aneth et légumes, sans lait de coco.",
+                    th: "แกงอ่อมหมูใส่ผักชีลาวและผักต่างๆ รสนัว"
+                }
+            },
+
+            // Rice dishes (ข้าว)
+            {
+                id: 40,
+                category: "rice",
+                price: "50฿",
+                spicy: true,
+                title: {
+                    en: "Holy Basil with Pork or Chicken",
+                    fr: "Basilic sacré au porc ou poulet",
+                    th: "ข้าวกะเพราหมู/ไก่"
+                },
+                desc: {
+                    en: "Stir-fried holy basil with your choice of pork or chicken, served on rice.",
+                    fr: "Sauté de basilic sacré au porc ou au poulet, servi sur riz.",
+                    th: "ข้าวกะเพราหมูหรือไก่ รสเผ็ดหอมใบกะเพรา"
+                }
+            },
+            {
+                id: 41,
+                category: "rice",
+                price: "70฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Basil with Beef or Seafood",
+                    fr: "Basilic sacré au boeuf ou fruits de mer",
+                    th: "ข้าวกะเพราเนื้อ/ทะเล"
+                },
+                desc: {
+                    en: "Kaprao with beef or mixed seafood.",
+                    fr: "Kaprao au boeuf ou fruits de mer.",
+                    th: "ข้าวกะเพราเนื้อหรือทะเล เผ็ดจัดจ้าน"
+                }
+            },
+            {
+                id: 42,
+                category: "rice",
+                price: "50/100฿",
+                spicy: false,
+                title: {
+                    en: "Fried Rice (Small/Large)",
+                    fr: "Riz frit (Petit/Grand)",
+                    th: "ข้าวผัดหมูจานเล็ก/จานใหญ่"
+                },
+                desc: {
+                    en: "Thai fried rice with meat of your choice.",
+                    fr: "Riz frit thaï avec viande au choix.",
+                    th: "ข้าวผัดร้อนๆ ผัดกับผักและเนื้อสัตว์ตามสั่ง"
+                }
+            },
+            {
+                id: 43,
+                category: "rice",
+                price: "70/130฿",
+                spicy: false,
+                title: {
+                    en: "Fried Rice with Seafood",
+                    fr: "Riz frit aux fruits de mer",
+                    th: "ข้าวผัดทะเลจานเล็ก/จานใหญ่"
+                },
+                desc: {
+                    en: "Fragrant fried rice with mixed seafood.",
+                    fr: "Riz frit parfumé aux fruits de mer.",
+                    th: "ข้าวผัดทะเล ใส่กุ้ง ปลาหมึก และผักต่างๆ"
+                }
+            },
+            {
+                id: 44,
+                category: "rice",
+                price: "50฿",
+                spicy: false,
+                title: {
+                    en: "Fried Egg over Rice",
+                    fr: "Riz avec oeuf frit",
+                    th: "ไข่เจียวหมูสับราดข้าว"
+                },
+                desc: {
+                    en: "Crispy Thai omelette with minced pork on rice.",
+                    fr: "Omelette thaï croustillante au porc haché sur riz.",
+                    th: "ไข่เจียวหมูสับ ฟูนอกนุ่มใน เสิร์ฟกับข้าวสวย"
+                }
+            },
+            {
+                id: 45,
+                category: "rice",
+                price: "70฿",
+                spicy: false,
+                title: {
+                    en: "Stir-fried Mixed Vegetables",
+                    fr: "Légumes sautés",
+                    th: "ผัดผักรวม"
+                },
+                desc: {
+                    en: "Colorful mixed vegetables stir-fried with light seasoning.",
+                    fr: "Mélange de légumes sautés, assaisonnement léger.",
+                    th: "ผัดผักรวมมิตร สีสันสวยงาม รสกลมกล่อม"
+                }
+            },
+            {
+                id: 46,
+                category: "rice",
+                price: "10฿",
+                spicy: false,
+                title: {
+                    en: "Sticky Rice",
+                    fr: "Riz gluant",
+                    th: "ข้าวเหนียวห่อเล็ก"
+                },
+                desc: {
+                    en: "Portion of sticky rice, perfect with grilled meats.",
+                    fr: "Portion de riz gluant, idéale avec les grillades.",
+                    th: "ข้าวเหนียวเหนียวนุ่ม เสิร์ฟคู่กับเมนูย่างและลาบ"
+                }
+            },
+
+            // Grill / Fried section (ย่าง/ทอด)
+            {
+                id: 60,
+                category: "grill",
+                price: "100/200฿",
+                spicy: false,
+                title: {
+                    en: "Grilled Chicken (Half / Whole)",
+                    fr: "Poulet grillé (Demi / Entier)",
+                    th: "ไก่หมุน ครึ่ง/เต็มตัว"
+                },
+                desc: {
+                    en: "Rotisserie style grilled chicken served with dipping sauce.",
+                    fr: "Poulet rôti au gril, servi avec sauce de trempage.",
+                    th: "ไก่หมุนย่างหนังกรอบ เสิร์ฟพร้อมน้ำจิ้มแจ่ว"
+                }
+            },
+            {
+                id: 61,
+                category: "grill",
+                price: "180-200฿",
+                spicy: false,
+                title: {
+                    en: "Grilled Whole Fish with Salt",
+                    fr: "Poisson entier grillé au sel",
+                    th: "เนื้อย่างปลาเผา"
+                },
+                desc: {
+                    en: "Whole fish grilled in a salt crust, served with fresh herbs.",
+                    fr: "Poisson entier grillé en croûte de sel, servi avec herbes fraîches.",
+                    th: "ปลาเผาเกลือ เนื้อฉ่ำ เสิร์ฟพร้อมผักและน้ำจิ้ม"
+                }
+            },
+            {
+                id: 62,
+                category: "grill",
+                price: "80฿",
+                spicy: false,
+                recommended: true,
+                title: {
+                    en: "Grilled Pork Neck (Kor Moo Yang)",
+                    fr: "Cou de porc grillé (Kor Moo Yang)",
+                    th: "คอหมูย่าง"
+                },
+                desc: {
+                    en: "Signature grilled marinated pork neck.",
+                    fr: "Cou de porc mariné et grillé, spécialité de la maison.",
+                    th: "คอหมูย่างหมักสูตรพิเศษ ย่างหอมมัน"
+                }
+            },
+            {
+                id: 63,
+                category: "grill",
+                price: "80฿",
+                spicy: false,
+                title: {
+                    en: "Grilled Sausage Isan Style",
+                    fr: "Saucisse grillée style Isan",
+                    th: "หมูแดดเดียว/ไส้กรอกอีสาน"
+                },
+                desc: {
+                    en: "Sun-dried pork or Isan sausage, grilled.",
+                    fr: "Porc séché au soleil ou saucisse Isan, grillés.",
+                    th: "หมูแดดเดียวหรือไส้กรอกอีสาน ย่างร้อนๆ เสิร์ฟคู่ผักสด"
+                }
+            },
+            {
+                id: 64,
+                category: "grill",
+                price: "90฿",
+                spicy: false,
+                title: {
+                    en: "Grilled Chicken Wings",
+                    fr: "Ailes de poulet grillées",
+                    th: "ปีกไก่ทอด/ไก่ทอดน้ำปลา"
+                },
+                desc: {
+                    en: "Fried or grilled chicken wings with fish sauce marinade.",
+                    fr: "Ailes de poulet frites ou grillées, marinées à la sauce de poisson.",
+                    th: "ปีกไก่ทอดน้ำปลา กรอบนอกฉ่ำใน"
+                }
+            },
+
+            // Somtum / Tum Saep section (ตำแซ่บ)
+            {
+                id: 80,
+                category: "somtum",
+                price: "50฿",
+                spicy: true,
+                title: {
+                    en: "Thai Papaya Salad (Tum Thai)",
+                    fr: "Salade de papaye thaïlandaise (Tum Thai)",
+                    th: "ตำไทย"
+                },
+                desc: {
+                    en: "Sweet and sour papaya salad with peanuts.",
+                    fr: "Salade de papaye aigre-douce avec cacahuètes.",
+                    th: "ส้มตำไทย รสเปรี้ยวหวานกลมกล่อม ใส่ถั่วลิสง"
+                }
+            },
+            {
+                id: 81,
+                category: "somtum",
+                price: "60฿",
+                spicy: true,
+                title: {
+                    en: "Papaya Salad with Pickled Crab (Tum Pu)",
+                    fr: "Salade de papaye au crabe mariné (Tum Pu)",
+                    th: "ตำปู"
+                },
+                desc: {
+                    en: "Papaya salad with salty pickled crab.",
+                    fr: "Salade de papaye avec crabe mariné salé.",
+                    th: "ส้มตำปู เค็มมัน ได้รสปูดอง"
+                }
+            },
+            {
+                id: 82,
+                category: "somtum",
+                price: "60฿",
+                spicy: true,
+                title: {
+                    en: "Papaya Salad with Fermented Fish (Tum Pla Ra)",
+                    fr: "Salade de papaye au poisson fermenté (Tum Pla Ra)",
+                    th: "ตำปลาร้า"
+                },
+                desc: {
+                    en: "Strong flavored Isan papaya salad with fermented fish.",
+                    fr: "Salade Isan à la papaye avec poisson fermenté, goût marqué.",
+                    th: "ส้มตำปลาร้า กลิ่นหอม รสจัดจ้านแบบอีสานแท้"
+                }
+            },
+            {
+                id: 83,
+                category: "somtum",
+                price: "60/70฿",
+                spicy: true,
+                title: {
+                    en: "Papaya Salad with Salted Egg or Crispy Fish",
+                    fr: "Salade de papaye à l'oeuf salé ou poisson croustillant",
+                    th: "ตำข้าวโพดไข่เค็ม/ปลากรอบ"
+                },
+                desc: {
+                    en: "Creative papaya salad variations with salted egg or crispy fish.",
+                    fr: "Variantes de salade de papaye avec oeuf salé ou poisson croustillant.",
+                    th: "ตำข้าวโพดใส่ไข่เค็มหรือปลากรอบ เพิ่มความมันและกรอบ"
+                }
+            },
+
+            // Yam section (ยำ)
+            {
+                id: 100,
+                category: "yam",
+                price: "80฿",
+                spicy: true,
+                title: {
+                    en: "Mixed Seafood Spicy Salad",
+                    fr: "Salade épicée de fruits de mer",
+                    th: "ยำรวมมิตร"
+                },
+                desc: {
+                    en: "Mixed seafood in spicy lime dressing.",
+                    fr: "Fruits de mer mélangés dans une sauce citronnée épicée.",
+                    th: "ยำรวมมิตรทะเล รสจัด เปรี้ยวเผ็ดหอมมะนาว"
+                }
+            },
+            {
+                id: 101,
+                category: "yam",
+                price: "60/80฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Pork or Seafood Salad",
+                    fr: "Salade épicée porc ou fruits de mer",
+                    th: "ยำวุ้นเส้นหมู/ทะเล"
+                },
+                desc: {
+                    en: "Glass noodle salad with pork or seafood.",
+                    fr: "Salade de vermicelles avec porc ou fruits de mer.",
+                    th: "ยำวุ้นเส้นหมูหรือทะเล ใส่ผักและน้ำยำรสแซ่บ"
+                }
+            },
+            {
+                id: 102,
+                category: "yam",
+                price: "70/90฿",
+                spicy: true,
+                title: {
+                    en: "Spicy Grilled Pork Salad",
+                    fr: "Salade épicée de porc grillé",
+                    th: "ยำขาหมู/ยำทะเล"
+                },
+                desc: {
+                    en: "Spicy salad over grilled meats or seafood.",
+                    fr: "Salade épicée servie sur viandes grillées ou fruits de mer.",
+                    th: "ยำขาหมูหรือทะเล รสจัด เสิร์ฟพร้อมผักสด"
+                }
+            },
+
+            // Drinks (เครื่องดื่ม)
+            {
+                id: 140,
+                category: "drinks",
+                price: "15/25฿",
+                spicy: false,
+                title: {
+                    en: "Water (Small / Large)",
+                    fr: "Eau (Petite / Grande)",
+                    th: "น้ำเปล่า เล็ก/ใหญ่"
+                },
+                desc: {
+                    en: "Bottled drinking water, small or large.",
+                    fr: "Eau potable en bouteille, petit ou grand format.",
+                    th: "น้ำดื่มบรรจุขวด ขนาดเล็กและใหญ่"
+                }
+            },
+            {
+                id: 141,
+                category: "drinks",
+                price: "15/35฿",
+                spicy: false,
+                title: {
+                    en: "Soft Drinks (Small / Large)",
+                    fr: "Sodas (Petit / Grand)",
+                    th: "โค้ก เล็ก/ใหญ่"
+                },
+                desc: {
+                    en: "Selection of Thai soft drinks.",
+                    fr: "Sélection de sodas thaïlandais.",
+                    th: "น้ำอัดลมหลายชนิด ให้ความสดชื่น"
+                }
+            },
+            {
+                id: 142,
+                category: "drinks",
+                price: "80฿",
+                spicy: false,
+                title: {
+                    en: "Beer (Small)",
+                    fr: "Bière (Petite)",
+                    th: "เบียร์ช้าง/ลีโอ เล็ก"
+                },
+                desc: {
+                    en: "Small bottle of Thai beer.",
+                    fr: "Petite bouteille de bière thaïlandaise.",
+                    th: "เบียร์ไทยขวดเล็ก เสิร์ฟเย็นๆ"
+                }
+            },
+            {
+                id: 143,
+                category: "drinks",
+                price: "90฿",
+                spicy: false,
+                title: {
+                    en: "Beer (Large)",
+                    fr: "Bière (Grande)",
+                    th: "เบียร์ช้าง/ลีโอ ใหญ่"
+                },
+                desc: {
+                    en: "Large bottle of Thai beer.",
+                    fr: "Grande bouteille de bière thaïlandaise.",
+                    th: "เบียร์ไทยขวดใหญ่ สำหรับแบ่งกันดื่ม"
+                }
+            },
+            {
+                id: 144,
+                category: "drinks",
+                price: "15฿",
+                spicy: false,
+                title: {
+                    en: "Soda / Ice",
+                    fr: "Soda / Glace",
+                    th: "โซดา / น้ำแข็ง"
+                },
+                desc: {
+                    en: "Soda water or bucket of ice.",
+                    fr: "Eau gazeuse ou seau de glace.",
+                    th: "โซดาเย็นๆ หรือถังน้ำแข็งสำหรับดื่มคู่กับอาหาร"
+                }
+            }
+        ];
+
+        // --- UI Labels ---
+        const uiLabels = {
+            en: { 
+                addToOrder: "Add to Order", 
+                spicy: "Spicy",
+                recommended: "Recommended",
+                cats: {
+                    all: "All",
+                    larb: "Larb",
+                    soup: "Soups",
+                    grill: "Grill & Fry",
+                    somtum: "Som Tum",
+                    yam: "Yam Salads",
+                    rice: "Rice Dishes",
+                    drinks: "Drinks"
+                }
+            },
+            fr: { 
+                addToOrder: "Ajouter", 
+                spicy: "Épicé",
+                recommended: "Recommandé",
+                cats: {
+                    all: "Tout",
+                    larb: "Larb",
+                    soup: "Soupes",
+                    grill: "Grillades",
+                    somtum: "Som Tam",
+                    yam: "Salades Yam",
+                    rice: "Riz",
+                    drinks: "Boissons"
+                }
+            },
+            th: { 
+                addToOrder: "สั่งอาหาร", 
+                spicy: "เผ็ด",
+                recommended: "แนะนำ",
+                cats: {
+                    all: "ทั้งหมด",
+                    larb: "ลาบ",
+                    soup: "ต้ม",
+                    grill: "ย่าง/ทอด",
+                    somtum: "ตำแซ่บ",
+                    yam: "ยำ",
+                    rice: "อาหารจานเดียว",
+                    drinks: "เครื่องดื่ม"
+                }
+            }
+        };
+
+        let currentLang = 'en';
+        let currentCategory = 'all';
+
+        // --- Initialization ---
+        function init() {
+            renderCategories();
+            renderMenu();
+        }
+
+        // --- Logic ---
+        function setLang(lang) {
+            currentLang = lang;
+
+            const select = document.getElementById('lang-select');
+            if (select && select.value !== lang) {
+                select.value = lang;
+            }
+
+            renderCategories();
+            renderMenu();
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            renderMenu();
+        }
+
+        function renderCategories() {
+            const categories = ['all', 'larb', 'soup', 'grill', 'somtum', 'yam', 'rice', 'drinks'];
+            const nav = document.getElementById('category-nav');
+
+            nav.innerHTML = categories.map(cat => {
+                const label = uiLabels[currentLang].cats[cat];
+                const activeClass = cat === currentCategory ? 'active' : '';
+                return `<div class="cat-pill ${activeClass}" onclick="setCategory('${cat}')">${label}</div>`;
+            }).join('');
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-feed');
+            container.innerHTML = '';
+
+            // Filter
+            const items = currentCategory === 'all' 
+                ? menuData 
+                : menuData.filter(item => item.category === currentCategory);
+
+            items.forEach(item => {
+                // Badges
+                let badges = '';
+                if(item.recommended) badges += `<span class="badge badge-rec">${uiLabels[currentLang].recommended}</span> `;
+                if(item.spicy) badges += `<span class="badge badge-spicy">${uiLabels[currentLang].spicy}</span>`;
+
+                const card = document.createElement('div');
+                card.className = 'dish-card';
+
+                const translationsId = `translations-${item.id}`;
+
+                // Build translation blocks for the two non-primary languages
+                const otherLangs = ['en','fr','th'].filter(l => l !== currentLang);
+                const translationsHtml = otherLangs.map(l => `
+                    <div class="translation-line">
+                        <span class="translation-lang">${l.toUpperCase()}</span>
+                        <span>${item.title[l]}</span>
+                    </div>
+                    <div class="translation-desc">${item.desc[l]}</div>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="dish-info">
+                        <div class="dish-header">
+                            <span class="dish-name">${item.title[currentLang]}</span>
+                            <span class="dish-price">${item.price}</span>
+                        </div>
+                        <div class="dish-desc">${item.desc[currentLang]}</div>
+                        <div>${badges}</div>
+                        <button class="translation-toggle" type="button" onclick="toggleTranslations('${translationsId}')">Show translations</button>
+                        <div class="translations" id="${translationsId}">
+                            ${translationsHtml}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function toggleTranslations(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('open');
+        }
+
+        function openModal(item) {
+            const modal = document.getElementById('detail-modal');
+            const content = document.getElementById('modal-content');
+            
+            content.innerHTML = `
+                <div class="modal-title">${item.title[currentLang]}</div>
+                <div class="modal-price">${item.price}</div>
+                <div class="modal-description">${item.desc[currentLang]}</div>
+                
+                <div class="modal-meta">
+                    <div class="meta-row">
+                        <span class="meta-label">Category</span>
+                        <span class="meta-val">${uiLabels[currentLang].cats[item.category]}</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Spiciness</span>
+                        <span class="meta-val">${item.spicy ? uiLabels[currentLang].spicy + ' 🌶️' : 'Mild'}</span>
+                    </div>
+                </div>
+
+                <button class="cta-btn" onclick="closeModal()">${uiLabels[currentLang].addToOrder}</button>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeModal(e) {
+            // If event is present, check if clicked on overlay (not card)
+            if(e && e.target !== document.getElementById('detail-modal')) return;
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Run
+        init();
+
+    </script>
+</body>
+</html>
